@@ -50,6 +50,20 @@
       background: var(--panel-alt); border: 1px solid var(--border);
       display: inline-flex; align-items: center; gap: 6px;
     }
+    .demo-notice {
+      padding: 9px 16px; border-bottom: 1px solid rgba(245, 158, 11, 0.4);
+      background: rgba(120, 53, 15, 0.22); color: #fcd34d; font-size: 12px;
+    }
+    .skip-link {
+      position: absolute; left: 8px; top: -60px; z-index: 100;
+      padding: 8px 12px; background: var(--cyan); color: #050912; border-radius: 6px;
+    }
+    .skip-link:focus { top: 8px; }
+    :focus-visible { outline: 3px solid #67e8f9; outline-offset: 3px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
     .dot.paused { background: var(--amber); box-shadow: none; }
 
@@ -79,6 +93,9 @@
     }
     .tab-btn:hover { color: var(--text); background: var(--panel); }
     .tab-btn.active { color: var(--cyan); background: var(--panel-alt); border-color: rgba(34, 211, 238, 0.45); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
 
     main { max-width: 1440px; margin: 0 auto; padding: 14px 16px; }
     .tab-pane { display: none; }
@@ -141,7 +158,7 @@
     .form-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); margin-bottom: 12px; }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 11px; color: var(--muted); }
-    select, input[type="number"], input[type="text"] {
+    select, input[type="number"], input[type="text"], input[type="password"] {
       background: #070d18; color: var(--text); border: 1px solid var(--border);
       padding: 7px 10px; border-radius: 8px; font-size: 12.5px; width: 100%;
     }
@@ -163,16 +180,18 @@
 </head>
 <body>
 
+<a class="skip-link" href="#main-content">Aller au contenu principal</a>
 <header>
   <div class="brand">
     <div class="logo">ANX</div>
     <div>
       <h1>TS47 — Apex Nexus OS</h1>
-      <p>Système Autonome Indexé • 20 000 SPIN • QR BTC/ETH Hors Ligne • Audit 7x Anti-Latence</p>
+      <p>Simulation autonome locale • 20 000 SPIN fictifs • QR illustratif • Audit local 7x</p>
     </div>
   </div>
   <div class="header-status">
-    <span class="pill"><span class="dot" id="statusDot"></span><strong id="statusText">ACTIF</strong></span>
+    <span class="pill"><span class="badge badge-amber">SIMULATION LOCALE</span></span>
+    <span class="pill"><span class="dot" id="statusDot" aria-hidden="true"></span><strong id="statusText" aria-live="polite" aria-atomic="true">ACTIF</strong></span>
     <span class="pill num">Cap : <strong id="hdrCap" class="cyan">0 €</strong></span>
     <span class="pill num">SPIN : <strong id="hdrSpin" class="purple">20 000</strong></span>
     <span class="pill num">Latence : <strong id="hdrLatency" class="pos">0.0 ms</strong></span>
@@ -182,18 +201,23 @@
   </div>
 </header>
 
-<nav class="tabs">
-  <button class="tab-btn active" data-tab="dashboard">📊 Tableau de bord</button>
-  <button class="tab-btn" data-tab="spin">🪙 Jeton 20 000 SPIN & Échange Scout</button>
-  <button class="tab-btn" data-tab="withdraw">📲 Retraits & Transferts QR Hors Ligne</button>
-  <button class="tab-btn" data-tab="positions">⚡ Positions & Wallets</button>
-  <button class="tab-btn" data-tab="offline">🔐 Blockchain & Minage PoW</button>
-  <button class="tab-btn" data-tab="audit">🛡️ Audit Sécurité & Anti-Latence (7x)</button>
+<div class="demo-notice" role="status">
+  Mode démonstration : les prix, trades, SPIN, minage, signatures et retraits sont simulés et restent dans ce navigateur.
+  Aucun wallet, fonds, réseau blockchain ou marché réel n'est connecté. Gardez cette page ouverte pour que la simulation tourne.
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Sections de l'application">
+  <button class="tab-btn active" id="tab-dashboard-tab" role="tab" aria-selected="true" aria-controls="tab-dashboard" tabindex="0" data-tab="dashboard">📊 Tableau de bord</button>
+  <button class="tab-btn" id="tab-spin-tab" role="tab" aria-selected="false" aria-controls="tab-spin" tabindex="-1" data-tab="spin">🪙 Jeton 20 000 SPIN & Échange Scout</button>
+  <button class="tab-btn" id="tab-withdraw-tab" role="tab" aria-selected="false" aria-controls="tab-withdraw" tabindex="-1" data-tab="withdraw">📲 Retraits & Transferts QR Hors Ligne</button>
+  <button class="tab-btn" id="tab-positions-tab" role="tab" aria-selected="false" aria-controls="tab-positions" tabindex="-1" data-tab="positions">⚡ Positions & Wallets</button>
+  <button class="tab-btn" id="tab-offline-tab" role="tab" aria-selected="false" aria-controls="tab-offline" tabindex="-1" data-tab="offline">🔐 Blockchain & Minage PoW</button>
+  <button class="tab-btn" id="tab-audit-tab" role="tab" aria-selected="false" aria-controls="tab-audit" tabindex="-1" data-tab="audit">🛡️ Audit Sécurité & Anti-Latence (7x)</button>
 </nav>
 
-<main>
+<main id="main-content" tabindex="-1">
   <!-- TAB 1: DASHBOARD -->
-  <section class="tab-pane active" id="tab-dashboard">
+  <section class="tab-pane active" id="tab-dashboard" role="tabpanel" aria-labelledby="tab-dashboard-tab" tabindex="0">
     <div class="kpi-grid">
       <div class="card">
         <div class="kpi-label">Capitalisation Indexée</div>
@@ -222,11 +246,40 @@
       </div>
     </div>
 
+    <div class="card mb-14">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Moteurs autonomes — navigateur & serveur</div>
+          <div class="card-sub">La simulation serveur continue indépendamment de cette page quand `node server.js` tourne.</div>
+        </div>
+        <div class="flex-gap">
+          <span class="pill">Trading : <strong id="autoTradingStatus" class="pos">ACTIF</strong></span>
+          <span class="pill">Flux SPIN : <strong id="autoSpinStatus" class="pos">ACTIF</strong></span>
+          <button class="btn btn-purple" id="btnToggleAutoSpin" type="button">⏸ Suspendre flux SPIN</button>
+        </div>
+      </div>
+      <div class="card-sub" id="persistenceStatus" role="status">État sauvegardé localement dans ce navigateur.</div>
+      <div class="flex-gap" style="margin-top:10px">
+        <span class="pill">Service serveur : <strong id="serverRunStatus" class="amber">CONNEXION…</strong></span>
+        <span class="pill num">Cours simulé : <strong id="serverPrice" class="cyan">—</strong></span>
+        <span class="pill num">Trades clôturés : <strong id="serverTrades" class="cyan">—</strong></span>
+        <span class="pill">Flux SPIN serveur : <strong id="serverSpinStatus" class="amber">—</strong></span>
+        <button class="btn btn-primary" id="btnToggleServer" type="button" disabled>Démarrer / pause serveur</button>
+        <button class="btn btn-purple" id="btnToggleServerSpin" type="button" disabled>Flux SPIN serveur</button>
+      </div>
+      <div class="flex-gap" style="margin-top:8px">
+        <input type="password" id="serverAccessToken" autocomplete="off" placeholder="Jeton d'accès serveur" aria-label="Jeton d'accès serveur" />
+        <button class="btn" id="btnConnectServer" type="button">🔐 Connecter</button>
+        <span class="card-sub">Jeton gardé en mémoire uniquement, jamais sauvegardé.</span>
+      </div>
+      <div class="card-sub" id="serverConnectionInfo" role="status">Connexion au moteur persistant…</div>
+    </div>
+
     <div class="grid-2">
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Flux de Marché Temps Réel, EMA(8/20) & Cône Prévisionnel</div>
+            <div class="card-title">Flux de marché simulé, EMA(8/20) & cône prévisionnel</div>
             <div class="card-sub">Trading autonome multi-directionnel (Long, Short, Hedging) indexé sur le capital</div>
           </div>
           <div class="flex-gap">
@@ -235,7 +288,7 @@
             <strong class="num cyan" id="volLabel">1.2%</strong>
           </div>
         </div>
-        <div class="canvas-wrap"><canvas id="marketCanvas"></canvas></div>
+        <div class="canvas-wrap">        <canvas id="marketCanvas" role="img" aria-label="Graphique simulé des prix et moyennes EMA"></canvas></div>
       </div>
 
       <div class="card">
@@ -252,7 +305,7 @@
   </section>
 
   <!-- TAB 2: 20 000 SPIN & ÉCHANGE SCOUT / PARTICIPANT / PLATEFORME -->
-  <section class="tab-pane" id="tab-spin">
+  <section class="tab-pane" id="tab-spin" role="tabpanel" aria-labelledby="tab-spin-tab" tabindex="0">
     <div class="kpi-grid">
       <div class="card">
         <div class="kpi-label">Total Solidifié</div>
@@ -280,21 +333,21 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Transfert Sécurisé de Jeton SPIN (Participation Directe)</div>
+            <div class="card-title">Transfert simulé de jeton SPIN (participation directe)</div>
             <div class="card-sub">Exécution instantanée & inscription dans la mini-blockchain indexée</div>
           </div>
         </div>
         <div class="form-grid">
           <div class="field">
-            <label>De</label>
+            <label for="spinFrom">De</label>
             <select id="spinFrom"></select>
           </div>
           <div class="field">
-            <label>Vers</label>
+            <label for="spinTo">Vers</label>
             <select id="spinTo"></select>
           </div>
           <div class="field">
-            <label>Montant (SPIN)</label>
+            <label for="spinAmount">Montant (SPIN)</label>
             <input type="number" id="spinAmount" min="1" max="20000" value="250" />
           </div>
         </div>
@@ -307,13 +360,13 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Échange en Direct en Continu (Swap Instantané)</div>
+            <div class="card-title">Échange simulé en continu (swap local)</div>
             <div class="card-sub">Conversion indexée entre EUR, SPIN, BTC et ETH</div>
           </div>
         </div>
         <div class="form-grid">
           <div class="field">
-            <label>Actif Source</label>
+            <label for="swapFrom">Actif source</label>
             <select id="swapFrom">
               <option value="EUR">EUR (€)</option>
               <option value="SPIN" selected>SPIN</option>
@@ -322,7 +375,7 @@
             </select>
           </div>
           <div class="field">
-            <label>Actif Cible</label>
+            <label for="swapTo">Actif cible</label>
             <select id="swapTo">
               <option value="EUR" selected>EUR (€)</option>
               <option value="SPIN">SPIN</option>
@@ -331,7 +384,7 @@
             </select>
           </div>
           <div class="field">
-            <label>Quantité</label>
+            <label for="swapAmount">Quantité</label>
             <input type="number" id="swapAmount" min="0.0001" step="any" value="100" />
           </div>
         </div>
@@ -346,7 +399,7 @@
       <div class="card-header">
         <div>
           <div class="card-title">Tableau d'Échange — Scout, Participants & Plateforme</div>
-          <div class="card-sub">Flux indexés en temps réel, signatures SHA-256 et traçabilité complète</div>
+          <div class="card-sub">Flux de démonstration, empreintes locales non cryptographiques et historique local</div>
         </div>
         <span class="pill num">Total flux : <strong id="scoutCount" class="cyan">0</strong></span>
       </div>
@@ -355,7 +408,7 @@
           <thead>
             <tr>
               <th>Heure</th><th>Type</th><th>Émetteur</th><th>Bénéficiaire</th>
-              <th>Montant</th><th>Contre-valeur</th><th>Signature / Hash</th>
+              <th>Montant</th><th>Contre-valeur</th><th>Empreinte locale</th>
             </tr>
           </thead>
           <tbody id="exchangeTableBody"></tbody>
@@ -365,18 +418,18 @@
   </section>
 
   <!-- TAB 3: RETRAITS & TRANSFERTS QR CODE HORS LIGNE -->
-  <section class="tab-pane" id="tab-withdraw">
+  <section class="tab-pane" id="tab-withdraw" role="tabpanel" aria-labelledby="tab-withdraw-tab" tabindex="0">
     <div class="grid-equal">
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Système de Retrait Sécurisé (BTC, ETH, SPIN, USDT, SOL)</div>
-            <div class="card-sub">Génération d'ordre signé hors ligne & QR Code SVG vectoriel immédiat</div>
+            <div class="card-title">Simulation de retrait (BTC, ETH, SPIN, USDT, SOL)</div>
+            <div class="card-sub">Enregistrement local non signé & visuel SVG illustratif (pas un QR scannable)</div>
           </div>
         </div>
         <div class="form-grid">
           <div class="field">
-            <label>Actif à retirer / transférer</label>
+            <label for="wdAsset">Actif à retirer / transférer</label>
             <select id="wdAsset" onchange="updateQrPreview()">
               <option value="BTC">BTC — Bitcoin</option>
               <option value="ETH">ETH — Ethereum</option>
@@ -386,20 +439,20 @@
             </select>
           </div>
           <div class="field">
-            <label>Montant</label>
+            <label for="wdAmount">Montant</label>
             <input type="number" id="wdAmount" step="any" min="0.0001" value="0.025" oninput="updateQrPreview()" />
           </div>
           <div class="field" style="grid-column:1 / -1">
-            <label>Adresse de destination (ou laisser générée)</label>
+            <label for="wdAddress">Adresse de destination (ou laisser générée)</label>
             <input type="text" id="wdAddress" oninput="updateQrPreview()" />
           </div>
           <div class="field" style="grid-column:1 / -1">
-            <label>Source (Wallet indexé)</label>
+            <label for="wdSource">Source (wallet simulé)</label>
             <select id="wdSource" onchange="updateQrPreview()"></select>
           </div>
         </div>
         <div class="flex-gap">
-          <button class="btn btn-primary" onclick="generateAndRecordWithdrawal()">📲 Valider, Signer & Générer QR Hors Ligne</button>
+          <button class="btn btn-primary" onclick="generateAndRecordWithdrawal()">📲 Enregistrer la démo & générer le visuel</button>
           <button class="btn" onclick="randomizeWdAddress()">↺ Nouvelle Adresse</button>
         </div>
       </div>
@@ -407,8 +460,8 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">QR Code Hors Ligne & Charge Utile Signée</div>
-            <div class="card-sub">100 % autonome (rendu SVG natif, aucune requête internet)</div>
+            <div class="card-title">Visuel SVG & données de démonstration</div>
+            <div class="card-sub">Aucune signature cryptographique, aucun QR compatible wallet</div>
           </div>
           <span class="badge badge-cyan" id="qrAssetBadge">BTC</span>
         </div>
@@ -430,7 +483,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>ID</th><th>Actif</th><th>Montant</th><th>Source</th><th>Destination</th><th>Hash / Signature</th><th>Statut</th></tr>
+            <tr><th>ID</th><th>Actif</th><th>Montant</th><th>Source</th><th>Destination</th><th>Empreinte locale</th><th>Statut</th></tr>
           </thead>
           <tbody id="withdrawHistoryBody"></tbody>
         </table>
@@ -439,7 +492,7 @@
   </section>
 
   <!-- TAB 4: POSITIONS & WALLETS -->
-  <section class="tab-pane" id="tab-positions">
+  <section class="tab-pane" id="tab-positions" role="tabpanel" aria-labelledby="tab-positions-tab" tabindex="0">
     <div class="card mb-14">
       <div class="card-header">
         <div>
@@ -462,27 +515,29 @@
 
     <div class="card">
       <div class="card-header">
-        <div class="card-title">Wallets Synchronisés & Clés (WLT-47-XXXX)</div>
-        <button class="btn btn-primary btn-sm" onclick="addRandomWallet()">+ Nouveau Wallet</button>
+        <div class="card-title">Wallets simulés & clés (WLT-47-XXXX)</div>
+        <button class="btn btn-primary btn-sm" onclick="addRandomWallet()" aria-describedby="accountGeneratorStatus">+ Créer un compte démo</button>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>ID</th><th>Stratégie</th><th>Adresse</th><th>Solde (€)</th><th>PnL (€)</th><th>Clé Privée</th><th>Actions</th></tr></thead>
+          <caption class="sr-only">Comptes de démonstration; aucune adresse ou clé réelle n'est générée</caption>
+          <thead><tr><th scope="col">ID</th><th scope="col">Stratégie</th><th scope="col">Adresse simulée</th><th scope="col">Solde (€)</th><th scope="col">PnL (€)</th><th scope="col">Clé privée</th><th scope="col">Actions</th></tr></thead>
           <tbody id="walletsBody"></tbody>
         </table>
       </div>
+      <div class="card-sub" id="accountGeneratorStatus" role="status" aria-live="polite">Aucun compte réel ni clé privée n'est généré.</div>
     </div>
   </section>
 
   <!-- TAB 5: BLOCKCHAIN & MINAGE PoW -->
-  <section class="tab-pane" id="tab-offline">
+  <section class="tab-pane" id="tab-offline" role="tabpanel" aria-labelledby="tab-offline-tab" tabindex="0">
     <div class="grid-3 mb-14" id="offlineGrid"></div>
 
     <div class="card mb-14">
       <div class="card-header">
         <div>
-          <div class="card-title">⛏ Minage Proof-of-Work en Direct</div>
-          <div class="card-sub">Crédite automatiquement les 3 wallets hors ligne et la blockchain indexée</div>
+          <div class="card-title">⛏ Minage Proof-of-Work simulé</div>
+          <div class="card-sub">Crédite les soldes de démonstration et l'historique local, sans réseau blockchain</div>
         </div>
         <div class="flex-gap">
           <button class="btn btn-amber" id="btnToggleMine">▶ Démarrer le minage</button>
@@ -490,12 +545,12 @@
           <span class="pill num">Blocs PoW : <strong id="mBlocks" class="cyan">0</strong></span>
         </div>
       </div>
-      <div class="canvas-wrap small"><canvas id="hashrateCanvas"></canvas></div>
+      <div class="canvas-wrap small"><canvas id="hashrateCanvas" role="img" aria-label="Graphique simulé du hashrate"></canvas></div>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <div class="card-title">Explorateur Mini-Blockchain Indexée</div>
+        <div class="card-title">Explorateur d'historique local simulé</div>
         <span class="pill num">Hauteur : <strong id="explorerHeight" class="cyan">#0</strong></span>
       </div>
       <div class="chain-grid" id="chainExplorer"></div>
@@ -503,7 +558,7 @@
   </section>
 
   <!-- TAB 6: AUDIT SÉCURITÉ & ANTI-LATENCE (7x) -->
-  <section class="tab-pane" id="tab-audit">
+  <section class="tab-pane" id="tab-audit" role="tabpanel" aria-labelledby="tab-audit-tab" tabindex="0">
     <div class="card mb-14">
       <div class="card-header">
         <div>
@@ -597,7 +652,7 @@
       id: `WLT-47-${1000 + i * 137}`,
       strategy: STRATEGIES[i % STRATEGIES.length],
       address: "0x" + randHex(40),
-      privKey: "0x" + randHex(64),
+      privKey: null,
       balance: 2500 + Math.floor(Math.random() * 1500),
       pnl: 0, reveal: false
     }));
@@ -607,7 +662,7 @@
       { id: "OFFLINE-KEBGP-03", label: "Karim El Brirchi & Gemini Pro", crypto: "KEBGP-HYBRID", balance: 0, minedBlocks: 0, sig: "SIG-KGP-" + fastHash("KGP").slice(0, 18).toUpperCase(), lastHash: fastHash("G3") }
     ];
     return {
-      running: true, volatility: 1.2, price: 100,
+      running: true, autoSpin: true, volatility: 1.2, price: 100,
       prices: Array.from({ length: 55 }, (_, i) => 100 + Math.sin(i / 5) * 1.6),
       wallets, offlineWallets, positions: [], closedWins: 0, closedTotal: 0,
       spin: {
@@ -623,7 +678,7 @@
       },
       withdrawals: [],
       chain: [{ index: 0, type: "SPIN", timestamp: new Date().toISOString(), prevHash: "0".repeat(64), hash: fastHash("APEX-GENESIS-20000-SPIN"), nonce: 0, payload: "Genèse TS47 Apex Nexus — 20 000 SPIN solidifiés", walletId: "PLATEFORME", reward: 0 }],
-      mining: { totalHashes: 0, blocksMined: 0, rewards: 0, rrIndex: 0 }
+      mining: { totalHashes: 0, blocksMined: 0, rewards: 0, rrIndex: 0, enabled: false }
     };
   }
 
@@ -631,16 +686,124 @@
     try {
       const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (!s || !s.spin || !s.wallets) return createInitialState();
-      s.running = true;
+      if (typeof s.running !== "boolean") s.running = true;
+      if (typeof s.autoSpin !== "boolean") s.autoSpin = true;
+      s.wallets = s.wallets.map(wallet => ({ ...wallet, privKey: null }));
+      if (!s.mining) s.mining = { totalHashes: 0, blocksMined: 0, rewards: 0, rrIndex: 0 };
+      if (typeof s.mining.enabled !== "boolean") s.mining.enabled = false;
       return s;
     } catch { return createInitialState(); }
   })();
 
+  let serverState = null;
+  let serverAvailable = false;
+  let serverAuthenticated = false;
+  let serverTokenConfigured = false;
+  let serverToken = "";
+  async function pollServerState() {
+    try {
+      const response = await fetch("/api/state", { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const remote = await response.json();
+      if (remote.mode !== "PAPER_SIMULATION_ONLY") throw new Error("Mode serveur inattendu");
+      serverState = remote;
+      serverAvailable = true;
+      document.getElementById("serverRunStatus").textContent = remote.running ? "ACTIF" : "PAUSE";
+      document.getElementById("serverRunStatus").className = remote.running ? "pos" : "amber";
+      document.getElementById("serverSpinStatus").textContent = remote.autoSpin ? "ACTIF" : "PAUSE";
+      document.getElementById("serverSpinStatus").className = remote.autoSpin ? "pos" : "amber";
+      document.getElementById("serverPrice").textContent = `${remote.price.toFixed(2)} €`;
+      document.getElementById("serverTrades").textContent = remote.closedTrades;
+      document.getElementById("serverConnectionInfo").textContent = !serverTokenConfigured
+        ? "Mode lecture seule : configurez API_TOKEN côté serveur pour autoriser les commandes."
+        : serverAuthenticated
+          ? `Connecté • moteur serveur persistant • mise à jour ${new Date(remote.updatedAt).toLocaleTimeString("fr-FR")}`
+          : "Serveur joignable en lecture seule. Saisissez votre jeton d'accès pour commander le moteur.";
+      document.getElementById("btnToggleServer").disabled = !serverAuthenticated;
+      document.getElementById("btnToggleServerSpin").disabled = !serverAuthenticated;
+      document.getElementById("btnToggleServer").textContent = remote.running ? "⏸ Pause serveur" : "▶ Reprendre serveur";
+      document.getElementById("btnToggleServerSpin").textContent = remote.autoSpin ? "⏸ Pause SPIN serveur" : "▶ Reprendre SPIN serveur";
+    } catch (error) {
+      serverAvailable = false;
+      document.getElementById("serverRunStatus").textContent = "HORS LIGNE";
+      document.getElementById("serverRunStatus").className = "amber";
+      document.getElementById("serverConnectionInfo").textContent = `Backend indisponible (${error.message}) : lancez \`node server.js\` sur un hôte persistant. La simulation locale reste active.`;
+      document.getElementById("btnToggleServer").disabled = true;
+      document.getElementById("btnToggleServerSpin").disabled = true;
+    }
+  }
+
+  async function connectToServer() {
+    const token = document.getElementById("serverAccessToken").value;
+    if (!token) {
+      document.getElementById("serverConnectionInfo").textContent = "Saisissez le jeton configuré dans API_TOKEN sur le serveur.";
+      return;
+    }
+    try {
+      const response = await fetch("/api/session", {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const session = await response.json();
+      serverTokenConfigured = session.tokenConfigured;
+      if (!session.tokenConfigured) {
+        serverAuthenticated = false;
+        throw new Error("API_TOKEN n'est pas configuré côté serveur");
+      }
+      if (!session.authenticated) {
+        serverAuthenticated = false;
+        throw new Error("Jeton d'accès invalide");
+      }
+      serverToken = token;
+      serverAuthenticated = true;
+      document.getElementById("serverAccessToken").value = "";
+      await pollServerState();
+    } catch (error) {
+      serverToken = "";
+      serverAuthenticated = false;
+      document.getElementById("btnToggleServer").disabled = true;
+      document.getElementById("btnToggleServerSpin").disabled = true;
+      document.getElementById("serverConnectionInfo").textContent = `Connexion refusée : ${error.message}.`;
+    }
+  }
+
+  async function controlServer(action) {
+    if (!serverAvailable || !serverState) return;
+    try {
+      const response = await fetch("/api/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${serverToken}` },
+        body: JSON.stringify({ action })
+      });
+      if (response.status === 401) {
+        serverAuthenticated = false;
+        serverToken = "";
+        throw new Error("Jeton expiré ou invalide");
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      await pollServerState();
+    } catch (error) {
+      document.getElementById("serverConnectionInfo").textContent = `Commande serveur échouée (${error.message}). Réessayez après vérification du service.`;
+      await pollServerState();
+    }
+  }
+
+  let storageErrorShown = false;
   function saveState(notify = false) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, chain: state.chain.slice(0, 60) }));
+      storageErrorShown = false;
+      const persistence = document.getElementById("persistenceStatus");
+      if (persistence) persistence.textContent = `État sauvegardé localement à ${nowTime()}.`;
       if (notify) logEvent("💾 Sauvegarde localStorage effectuée.", "#34d399");
-    } catch {}
+    } catch (error) {
+      console.error("Impossible de sauvegarder l'état de la simulation.", error);
+      const persistence = document.getElementById("persistenceStatus");
+      if (persistence) persistence.textContent = "ERREUR : sauvegarde locale indisponible. Exportez une sauvegarde JSON.";
+      if (!storageErrorShown) logEvent("⚠ Sauvegarde locale impossible. Vérifiez le stockage du navigateur.", "#fb7185");
+      storageErrorShown = true;
+    }
   }
 
   function logEvent(msg, color = "#e8f0fe") {
@@ -760,8 +923,8 @@
     const w = lastWithdrawPayload;
     const id = "WD-" + Math.floor(10000 + Math.random() * 89999);
     const block = addBlock("TRADE", `Retrait ${w.amount} ${w.asset} → ${w.addr.slice(0, 12)}...`, w.src, 0);
-    state.withdrawals.unshift({ id, asset: w.asset, amount: w.amount, src: w.src, addr: w.addr, hash: block.hash.slice(0, 18) + "...", status: "SIGNÉ HORS LIGNE" });
-    logEvent(`📲 Retrait ${id} (${w.amount} ${w.asset}) signé + QR généré.`, "#22d3ee");
+    state.withdrawals.unshift({ id, asset: w.asset, amount: w.amount, src: w.src, addr: w.addr, hash: block.hash.slice(0, 18) + "...", status: "SIMULÉ — NON DIFFUSÉ" });
+    logEvent(`📲 Retrait ${id} enregistré en simulation (non signé, non diffusé).`, "#22d3ee");
     saveState(); renderWithdrawals(); renderOfflineAndChain();
   };
 
@@ -797,16 +960,29 @@
   };
   window.closeAllPositions = () => [...state.positions].forEach(p => window.closePosition(p.id));
   window.addRandomWallet = () => {
-    state.wallets.push({ id: `WLT-47-${Math.floor(1000 + Math.random() * 9000)}`, strategy: STRATEGIES[state.wallets.length % STRATEGIES.length], address: "0x" + randHex(40), privKey: "0x" + randHex(64), balance: 2500, pnl: 0, reveal: false });
+    const usedIds = new Set(state.wallets.map(wallet => wallet.id));
+    let serial = Math.max(1000, ...state.wallets.map(wallet => Number(wallet.id.match(/\d+$/)?.[0]) || 0)) + 1;
+    let id = `WLT-47-${serial}`;
+    while (usedIds.has(id)) id = `WLT-47-${++serial}`;
+    state.wallets.push({
+      id,
+      strategy: STRATEGIES[state.wallets.length % STRATEGIES.length],
+      address: "SIM-" + randHex(32).toUpperCase(),
+      privKey: null,
+      balance: 2500,
+      pnl: 0,
+      reveal: false
+    });
     saveState(); renderAll();
+    document.getElementById("accountGeneratorStatus").textContent = `Compte démo ${id} créé. Adresse fictive; aucune clé privée ni transaction réelle.`;
   };
   window.toggleReveal = (id) => { const w = state.wallets.find(x => x.id === id); if (w) { w.reveal = !w.reveal; renderWallets(); } };
 
   // --- Proof-of-Work Miner ---
-  let miningActive = false, hashesThisSec = 0, currentHashrate = 0, nonce = 0;
+  let miningActive = state.mining.enabled, hashesThisSec = 0, currentHashrate = 0, nonce = 0;
   const hashrateHistory = Array(35).fill(0);
   function mineLoop() {
-    if (!miningActive) return;
+    if (!miningActive || !state.running) return;
     const prevHash = state.chain[0].hash;
     for (let i = 0; i < 240; i++) {
       nonce++; hashesThisSec++; state.mining.totalHashes++;
@@ -835,12 +1011,12 @@
   // --- 7-Cycle Security & Anti-Latency Audit ---
   window.runAudit7x = () => {
     const tests = [
-      { id: 1, name: "Affichage DOM & Canvas", fn: () => { const c = document.getElementById("marketCanvas"); return { ok: !!c && c.getBoundingClientRect().width > 0, detail: "Canvas actif et responsive" }; } },
+      { id: 1, name: "Affichage DOM & Canvas", fn: () => { const c = document.getElementById("marketCanvas"), pane = c?.closest(".tab-pane"); const ok = !!c && (!pane?.classList.contains("active") || c.getBoundingClientRect().width > 0); return { ok, detail: pane?.classList.contains("active") ? "Canvas visible et responsive" : "Canvas présent; mesure reportée à l'ouverture de l'onglet" }; } },
       { id: 2, name: "Rapidité & Anti-Latence", fn: () => { const t = performance.now(); for (let i = 0; i < 5000; i++) Math.sqrt(i); const dt = performance.now() - t; return { ok: dt < 25, detail: `5 000 ops en ${dt.toFixed(2)} ms` }; } },
-      { id: 3, name: "Sécurité & Hachage SHA-256", fn: () => { const h1 = fastHash("TS47"), h2 = fastHash("TS47"); return { ok: h1 === h2 && h1.length === 64, detail: "Empreinte déterministe 64 hex OK" }; } },
+      { id: 3, name: "Empreinte locale (non cryptographique)", fn: () => { const h1 = fastHash("TS47"), h2 = fastHash("TS47"); return { ok: h1 === h2 && h1.length === 64, detail: "Empreinte de démonstration déterministe (pas SHA-256)" }; } },
       { id: 4, name: "Intégrité Mini-Blockchain", fn: () => { let ok = true; for (let i = 0; i < state.chain.length - 1; i++) if (state.chain[i].prevHash !== state.chain[i + 1].hash) ok = false; return { ok, detail: `${state.chain.length} blocs vérifiés` }; } },
       { id: 5, name: "Conservation 20 000 SPIN", fn: () => { const sum = state.spin.accounts.reduce((s, a) => s + a.balance, 0); return { ok: Math.abs(sum - 20000) < 0.01, detail: `Total exact : ${sum} SPIN` }; } },
-      { id: 6, name: "Générateur QR Hors Ligne", fn: () => { const svg = buildOfflineQrSvg("btc:test", 120); return { ok: svg.includes("<svg") && svg.includes("<rect"), detail: "Matrice SVG vectorielle valide" }; } },
+      { id: 6, name: "Visuel SVG de démonstration", fn: () => { const svg = buildOfflineQrSvg("btc:test", 120); return { ok: svg.includes("<svg") && svg.includes("<rect"), detail: "SVG généré (pas un QR scannable)" }; } },
       { id: 7, name: "Persistance localStorage", fn: () => { localStorage.setItem("_ts47_chk", "OK"); const ok = localStorage.getItem("_ts47_chk") === "OK"; localStorage.removeItem("_ts47_chk"); return { ok, detail: "Lecture/Écriture locale confirmée" }; } }
     ];
     let passCount = 0;
@@ -858,7 +1034,7 @@
 
   // --- Exports ---
   window.exportAll = (fmt) => {
-    const data = { exportedAt: new Date().toISOString(), spin: state.spin, wallets: state.wallets, offlineWallets: state.offlineWallets, withdrawals: state.withdrawals, chainHeight: state.chain[0].index };
+    const data = { exportedAt: new Date().toISOString(), spin: state.spin, wallets: state.wallets.map(({ privKey, ...wallet }) => wallet), offlineWallets: state.offlineWallets, withdrawals: state.withdrawals, chainHeight: state.chain[0].index };
     if (fmt === "json") downloadFile("TS47_Apex_Nexus_Backup.json", JSON.stringify(data, null, 2), "application/json");
     else downloadFile("TS47_Apex_Nexus_Backup.txt", `TS47 Apex Nexus OS\nExport: ${data.exportedAt}\nSPIN Total: ${state.spin.totalSupply}\nHauteur Chaîne: #${data.chainHeight}`, "text/plain");
   };
@@ -874,7 +1050,7 @@
   }
 
   function renderWallets() {
-    document.getElementById("walletsBody").innerHTML = state.wallets.map(w => `<tr><td class="num"><strong>${w.id}</strong></td><td>${w.strategy}</td><td class="mono-break">${w.address.slice(0, 12)}...</td><td class="num">${fmtAbs(w.balance)}</td><td class="num ${w.pnl >= 0 ? "pos" : "neg"}">${fmtMoney(w.pnl)}</td><td class="mono-break">${w.reveal ? w.privKey : "••••••••••"}</td><td><button class="btn btn-sm" onclick="toggleReveal('${w.id}')">${w.reveal ? "Masquer" : "Voir"}</button></td></tr>`).join("");
+    document.getElementById("walletsBody").innerHTML = state.wallets.map(w => `<tr><td class="num"><strong>${w.id}</strong></td><td>${w.strategy}</td><td class="mono-break">${w.address.slice(0, 12)}...</td><td class="num">${fmtAbs(w.balance)}</td><td class="num ${w.pnl >= 0 ? "pos" : "neg"}">${fmtMoney(w.pnl)}</td><td class="mono-break">${w.reveal ? "Aucune — simulation locale" : "Non applicable"}</td><td><button class="btn btn-sm" aria-label="Informations sur les clés du compte ${w.id}" onclick="toggleReveal('${w.id}')">${w.reveal ? "Masquer" : "Info"}</button></td></tr>`).join("");
   }
 
   function renderSpin() {
@@ -941,6 +1117,10 @@
     const ema8 = calcEMA(state.prices, 8), ema20 = calcEMA(state.prices, 20);
     if (state.positions.length < 6 && Math.random() < 0.25) window.openPosition(ema8[ema8.length - 1] >= ema20[ema20.length - 1] ? "LONG" : "SHORT");
     for (const p of [...state.positions]) { const pnl = calcPnl(p); if (pnl >= 18 || pnl <= -24) window.closePosition(p.id); }
+    if (state.autoSpin && Date.now() - lastAutoSpinAt >= 15000) {
+      lastAutoSpinAt = Date.now();
+      window.autoSpinFlow();
+    }
 
     const cap = state.wallets.reduce((s, w) => s + w.balance, 0) + state.offlineWallets.reduce((s, o) => s + o.balance, 0) + state.spin.totalSupply * RATES_EUR.SPIN;
     const pnl = state.wallets.reduce((s, w) => s + w.pnl, 0) + state.mining.rewards + state.positions.reduce((s, p) => s + calcPnl(p), 0);
@@ -950,22 +1130,76 @@
     document.getElementById("kpiWinRate").textContent = `Réussite : ${state.closedTotal ? Math.round((state.closedWins / state.closedTotal) * 100) + "%" : "--%"}`;
     drawMarketCanvas(ema8, ema20); renderPositions();
     document.getElementById("hdrLatency").textContent = `${(performance.now() - t0).toFixed(1)} ms`;
+    if (Date.now() - lastSavedAt >= 5000) {
+      lastSavedAt = Date.now();
+      saveState();
+    }
+  }
+
+  let lastAutoSpinAt = Date.now(), lastSavedAt = Date.now();
+  function updateRunStatus() {
+    document.getElementById("statusText").textContent = state.running ? "ACTIF" : "PAUSE";
+    document.getElementById("statusDot").classList.toggle("paused", !state.running);
+    document.getElementById("btnToggleSim").textContent = state.running ? "⏸ Pause" : "▶ Reprendre";
+    document.getElementById("autoTradingStatus").textContent = state.running ? "ACTIF" : "PAUSE";
+    document.getElementById("autoTradingStatus").className = state.running ? "pos" : "amber";
+    document.getElementById("autoSpinStatus").textContent = state.running && state.autoSpin ? "ACTIF" : "PAUSE";
+    document.getElementById("autoSpinStatus").className = state.running && state.autoSpin ? "pos" : "amber";
+    document.getElementById("btnToggleAutoSpin").textContent = state.autoSpin ? "⏸ Suspendre flux SPIN" : "▶ Reprendre flux SPIN";
   }
 
   // --- Events ---
-  document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn,.tab-pane").forEach(el => el.classList.remove("active"));
-    btn.classList.add("active"); document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-    drawMarketCanvas(calcEMA(state.prices, 8), calcEMA(state.prices, 20)); drawHashrateCanvas();
-  }));
-  document.getElementById("btnToggleSim").addEventListener("click", e => {
-    state.running = !state.running; e.target.textContent = state.running ? "⏸ Pause" : "▶ Reprendre";
-    document.getElementById("statusText").textContent = state.running ? "ACTIF" : "PAUSE";
-    document.getElementById("statusDot").classList.toggle("paused", !state.running);
+  const tabButtons = [...document.querySelectorAll(".tab-btn")];
+  function activateTab(button, focus = false) {
+    tabButtons.forEach(tab => {
+      const selected = tab === button;
+      tab.classList.toggle("active", selected);
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      const pane = document.getElementById(`tab-${tab.dataset.tab}`);
+      pane.classList.toggle("active", selected);
+    });
+    if (focus) button.focus();
+    drawMarketCanvas(calcEMA(state.prices, 8), calcEMA(state.prices, 20));
+    drawHashrateCanvas();
+  }
+  tabButtons.forEach(btn => btn.addEventListener("click", () => activateTab(btn)));
+  document.querySelector(".tabs").addEventListener("keydown", event => {
+    const currentIndex = tabButtons.indexOf(document.activeElement);
+    if (currentIndex === -1) return;
+    let nextIndex = currentIndex;
+    if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabButtons.length;
+    else if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabButtons.length) % tabButtons.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = tabButtons.length - 1;
+    else return;
+    event.preventDefault();
+    activateTab(tabButtons[nextIndex], true);
   });
+  document.getElementById("btnToggleSim").addEventListener("click", e => {
+    state.running = !state.running;
+    updateRunStatus();
+    saveState();
+    if (state.running && miningActive) mineLoop();
+  });
+  document.getElementById("btnToggleAutoSpin").addEventListener("click", () => {
+    state.autoSpin = !state.autoSpin;
+    updateRunStatus();
+    saveState();
+  });
+  document.getElementById("btnToggleServer").addEventListener("click", () => {
+    controlServer(serverState?.running ? "pause" : "start");
+  });
+  document.getElementById("btnToggleServerSpin").addEventListener("click", () => {
+    controlServer(serverState?.autoSpin ? "spin-off" : "spin-on");
+  });
+  document.getElementById("btnConnectServer").addEventListener("click", connectToServer);
   document.getElementById("btnToggleMine").addEventListener("click", e => {
-    miningActive = !miningActive; e.target.textContent = miningActive ? "⏹ Arrêter le minage" : "▶ Démarrer le minage";
+    miningActive = !miningActive;
+    state.mining.enabled = miningActive;
+    e.target.textContent = miningActive ? "⏹ Arrêter le minage" : "▶ Démarrer le minage";
     document.getElementById("kpiMinerStatus").textContent = miningActive ? "Actif (PoW)" : "Mineur en attente";
+    saveState();
     if (miningActive) mineLoop();
   });
   document.getElementById("volRange").addEventListener("input", e => { state.volatility = parseFloat(e.target.value); document.getElementById("volLabel").textContent = state.volatility.toFixed(1) + "%"; });
@@ -974,10 +1208,17 @@
 
   // --- Boot ---
   renderAll();
+  updateRunStatus();
+  document.getElementById("btnToggleMine").textContent = miningActive ? "⏹ Arrêter le minage" : "▶ Démarrer le minage";
+  document.getElementById("kpiMinerStatus").textContent = miningActive ? "Actif (PoW)" : "Mineur en attente";
+  saveState();
   randomizeWdAddress();
   updateSwapEstimate();
   runAudit7x();
-  logEvent("🚀 TS47 — Apex Nexus OS démarré (20 000 SPIN solidifiés, Audit 7x lancé).", "#22d3ee");
+  logEvent("🚀 TS47 — mode simulation locale démarré (aucune transaction réelle).", "#22d3ee");
+  pollServerState();
+  setInterval(pollServerState, 1200);
+  if (miningActive && state.running) mineLoop();
   tick();
   setInterval(tick, 1100);
 })();
